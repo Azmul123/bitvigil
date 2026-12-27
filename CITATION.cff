@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use BitVigil in research or engineering evaluations, please cite it using the metadata below."
+title: "BitVigil: Mission-Aware AI Reliability and Adaptive Fault Tolerance"
+version: 0.1.0.dev0
+date-released: 2026-12-27
+license: Apache-2.0
+url: "https://github.com/Azmul123/bitvigil"
+repository-code: "https://github.com/Azmul123/bitvigil"
+authors:
+  - given-names: "Syed Azmul"
+    family-names: "Haque"
+abstract: "Open-source, local-first, CPU-friendly AI reliability engineering platform for software-simulated FP32, INT8, burst, and activation fault injection, reproducible multi-trial campaigns, statistical vulnerability analysis with Wilson and bootstrap confidence intervals, selective held-out mitigation evaluation, mission-aware release gating, regression comparison, opt-in plugin discovery, and traceable Reliability Passports. BitVigil simulates software-level faults only and does not claim physical hardware fault tolerance or formal safety certification."
+keywords:
+  - ai-reliability
+  - fault-injection
+  - bit-flip
+  - pytorch
+  - reproducibility

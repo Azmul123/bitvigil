@@ -1,0 +1,26 @@
+name: Bug report
+description: Report a bug, scientific discrepancy, or reproducibility issue.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What happened vs. what you expected?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Include CLI command or minimal config/code (no secrets or private data).
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Environment (`bitvigil doctor`)
+      description: Paste relevant output (Python, OS, PyTorch, CPU/GPU, RAM).
+    validations:
+      required: false

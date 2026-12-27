@@ -1,0 +1,19 @@
+name: Feature or research proposal
+description: Suggest a capability, fault model, adapter, or benchmark recipe.
+title: "[Proposal]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Problem & goal
+      description: What reliability workflow or scientific question does this address?
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope, limitations & honesty notes
+      description: How should assumptions, overhead, and untested scope be documented?
+    validations:
+      required: false

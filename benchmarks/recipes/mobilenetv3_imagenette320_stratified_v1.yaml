@@ -1,0 +1,37 @@
+schema_version: "1.0"
+recipe_id: mobilenetv3-imagenette320-stratified-v1
+title: MobileNetV3-Small Stratified FP32 Bit-Flip Sample (Imagenette2-320)
+description: 12-trial stratified FP32 parameter bit-flip benchmark across 4 representative layers on 100 Imagenette2-320 validation images.
+license_notes: torchvision weights (ImageNet-1k terms); Imagenette2-320 Apache-2.0 packaging with ImageNet underlying photos.
+hardware_tier: cpu_only_8gb
+campaign:
+  schema_version: "1.0"
+  campaign_id: bench-mobilenetv3-imagenette320-stratified-v1
+  strategy: stratified_by_layer
+  num_trials: 12
+  values_per_trial: 1
+  bits_per_value: 1
+  bit_field: any
+  target_tensors:
+    - features.0.0.weight
+    - features.4.block.0.0.weight
+    - features.9.block.0.0.weight
+    - classifier.3.weight
+  degradation_threshold: 0.05
+  seed: 42
+  confidence_level: 0.95
+  bootstrap_resamples: 1000
+  baseline:
+    schema_version: "1.0"
+    experiment_name: mobilenetv3-imagenette320-val100
+    model_name: mobilenet_v3_small
+    weights_source: torchvision
+    dataset_kind: imagefolder_synset
+    dataset_root: datasets/imagenette2-320/val
+    label_map_path: examples/quickstart/imagenette_to_imagenet1k.json
+    split: val
+    batch_size: 16
+    max_samples: 100
+    seed: 42
+    device: cpu
+    num_threads: 4

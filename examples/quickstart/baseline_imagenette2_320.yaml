@@ -1,0 +1,13 @@
+schema_version: "1.0"
+experiment_name: phase2-mobilenetv3-small-imagenette2-320-val300
+model_name: mobilenet_v3_small
+weights_source: torchvision
+dataset_kind: imagefolder_synset
+dataset_root: datasets/imagenette2-320/val
+label_map_path: examples/quickstart/imagenette_to_imagenet1k.json
+split: val
+batch_size: 16
+max_samples: 300
+seed: 42
+device: cpu
+num_threads: 4
