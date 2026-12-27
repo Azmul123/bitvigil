@@ -30,10 +30,58 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install --index-url https://download.pytorch.org/whl/cpu torch torchvision
+          # PyTorch's CPU wheel index serves setuptools 78.1.0 for torch's runtime requirement.
+          # Upgrade runtime setuptools from PyPI so known advisories are patched in the audited env.
+          python -m pip install --upgrade "setuptools>=84.1.0"
           python -m pip install -e ".[api,passport,dev]" pip-audit
+          python -m pip show setuptools pillow torch torchvision
 
-      - name: Run pip-audit
-        run: pip-audit
+      - name: Full pip-audit report (unfiltered visibility)
+        id: full_audit
+        run: |
+          set +e
+          pip-audit --skip-editable --format columns | tee pip-audit-columns.txt
+          report_rc=${PIPESTATUS[0]}
+          pip-audit --skip-editable --format json --output pip-audit-report.json
+          json_rc=$?
+          set -e
+
+          {
+            echo "## Python Dependency Audit (Unfiltered Report)"
+            echo ""
+            echo "This table reflects **all** findings before applying the single documented upstream-unpatched exception."
+            echo "It does **not** claim zero vulnerabilities."
+            echo ""
+            echo '```text'
+            cat pip-audit-columns.txt
+            echo '```'
+            echo ""
+            echo "### Documented temporary exception"
+            echo '- `CVE-2026-137940` (`pillow 13.0.0`): No upstream fix released on PyPI (latest is `13.0.0`). BitVigil does not invoke `PIL.ImageMath` (verified 0 occurrences in `src/`, `tests/`, `torchvision`, and `reportlab`). Remove `--ignore-vuln CVE-2026-137940` immediately when Pillow publishes a patched release.'
+            echo ""
+            echo "### Audit coverage limitations"
+            echo '- `torch` and `torchvision` local `+cpu` builds (`https://download.pytorch.org/whl/cpu`) are skipped by `pip-audit` PyPI lookups and must be reviewed against upstream PyTorch/torchvision security advisories separately.'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if grep -q '"CVE-2026-137940"' pip-audit-report.json 2>/dev/null; then
+            echo "::warning title=Unpatched upstream advisory::pillow 13.0.0 CVE-2026-137940 remains open with no upstream fix; temporarily excepted in policy gate only. See job summary."
+          else
+            echo "::notice title=Review temporary exception::CVE-2026-137940 was not found in the unfiltered pip-audit JSON report. Remove --ignore-vuln CVE-2026-137940 from security.yml if fixed."
+          fi
+
+          if [ "$report_rc" -gt 1 ] || [ "$json_rc" -gt 1 ]; then
+            echo "::error::pip-audit failed unexpectedly (columns rc=$report_rc, json rc=$json_rc)."
+            exit 1
+          fi
+
+      - name: Enforce pip-audit policy gate
+        run: |
+          # Temporary, narrowly scoped exception — review weekly and remove once Pillow fixes it:
+          #   Advisory: CVE-2026-137940 (pillow 13.0.0; fix_versions: [] on PyPI as of 2026-12-27)
+          #   Reason: No patched Pillow release exists yet; BitVigil does not use PIL.ImageMath.
+          #   Scope: Only CVE-2026-137940. All other advisories (e.g. setuptools) fail CI.
+          #   Review condition: Remove immediately once a patched Pillow version is available.
+          pip-audit --skip-editable --ignore-vuln CVE-2026-137940
 
   studio-audit:
     name: Studio npm production audit
