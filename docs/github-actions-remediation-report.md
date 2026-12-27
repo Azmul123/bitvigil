@@ -146,4 +146,17 @@ No Dependabot PRs were merged or closed automatically.
 
 ## 8. Post-Push GitHub Actions Verification
 
-*(To be updated after pushing this commit to `main` and verifying the live GitHub Actions run URLs and conclusions.)*
+Verified live on `main` commit `c42c98d2fc2e78082dd329ddbfd3866009f77760`:
+
+| Workflow | Run ID | Status | Conclusion | Jobs |
+| --- | --- | --- | --- | --- |
+| [Security Audit](https://github.com/Azmul123/bitvigil/actions/runs/52098059783) | `52098059783` | `completed` | `success` | `Python dependency audit (pip-audit)`: `success`; `Studio npm production audit`: `success` |
+| [CI](https://github.com/Azmul123/bitvigil/actions/runs/52098059791) | `52098059791` | `completed` | `success` | `Studio TypeScript & Vite build`: `success`; `Python 3.11 (ubuntu-latest)`: `success`; `Python 3.12 (ubuntu-latest)`: `success`; `Python 3.12 (windows-latest)`: `success` |
+
+Key verified log excerpts from `Security Audit` run `52098059783`:
+
+- `pip show setuptools` reported `Version: 84.2.1` (all three `setuptools 78.1.0` advisories resolved in CI).
+- Unfiltered `pip-audit --skip-editable --format columns` printed `Found 1 known vulnerability in 1 package` (`pillow 13.0.0`, `CVE-2026-137940`) plus skip notices for `torch (2.16.0+cpu)` and `torchvision (0.29.2+cpu)`.
+- GitHub Actions emitted `##[warning]pillow 13.0.0 CVE-2026-137940 remains open with no upstream fix; temporarily excepted in policy gate only. See job summary.`
+- Policy gate `pip-audit --skip-editable --ignore-vuln CVE-2026-137940` printed `No known vulnerabilities found, 1 ignored` (with the same `torch`/`torchvision` skip notices) and exited `0`.
+- Non-blocking GitHub runner annotation noted that `actions/checkout@v4`, `actions/setup-python@v5`, and `actions/setup-node@v4` target Node.js 20 and are being forced onto Node.js 24 (tracked by open Dependabot PRs #1, #2, and #3).
